@@ -31,7 +31,7 @@ These skills are the runnable, machine-checked enforcement of the
 [`PLAYBOOK_MASTER.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MASTER.md) — the catalog, precedence and
 cross-playbook invariants — then read
 [`PLAYBOOK_DESKTOP_ELECTRON.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DESKTOP_ELECTRON.md) for this stack, and use this repository as
-the worked example. The set has the master plus twenty-one platform playbooks,
+the worked example. The set has the master plus the platform playbooks indexed in the playbook set's README §3,
 split into `_PART<n>` files where needed; the repository also ships thirteen
 runnable kits (Go, Rust, Node.js, Python, Java, extension, desktop,
 desktop-electron, React Native, Android, iOS, frontend, CLI), the
@@ -45,6 +45,8 @@ repositories are the n). It implements `PLAYBOOK_DESKTOP_ELECTRON.md`; the
 playbook governs this
 repository, and implementation gaps are reported upstream. The rule is in
 [`PLAYBOOK_MASTER_PART3.md` §12](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MASTER_PART3.md).
+
+Before this repository's build, review or port skills run, a system or change is designed under [`PLAYBOOK_BLUEPRINT.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_BLUEPRINT.md): the user-scope `blueprint` skill interviews, locks the stack, and hands off a self-contained bundle naming this repository as the implementation.
 
 ## Why
 
