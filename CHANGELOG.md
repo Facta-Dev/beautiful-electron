@@ -35,4 +35,4 @@ All notable changes to this project are listed here. Versions follow
 - **A worked review.** `examples/review-insecure-ipc.md` shows the report
   shape and the architecture-first ranking on a small insecure IPC bridge.
 
-[Unreleased]: https://github.com/Facta-Dev/beautifulelectron/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Facta-Dev/beautifulelectron/compare/v0.1.1...HEAD
