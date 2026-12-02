@@ -7,7 +7,7 @@ Sources: `PLAYBOOK_DESKTOP_ELECTRON.md` §3 (ports, contracts, tsconfig per
 target), §5 (IPC shapes), §12.6 (language profile);
 `PLAYBOOK_SECURITY.md`; `PLAYBOOK_FRONTEND.md`;
 typescript-eslint documentation; the BeautifulElectron drop-in config
-(`lints/eslint.config.mjs` of https://github.com/Facta-Dev/beautifulelectron).
+(`lints/eslint.config.mjs` of https://github.com/Facta-Dev/beautiful-electron).
 
 ## 1. Compiler settings
 

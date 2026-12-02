@@ -69,7 +69,7 @@ npx depcruise --config dependency-cruiser.config.cjs src
 - Lint config lives once, in `eslint.config.mjs`, plus dependency rules in
   `dependency-cruiser.config.cjs`. If a project has none, suggest the
   BeautifulElectron drop-in at `lints/eslint.config.mjs` of
-  https://github.com/Facta-Dev/beautifulelectron.
+  https://github.com/Facta-Dev/beautiful-electron.
 - The layer walls are enforced, not advisory: `domain`/`application` never
   import `electron` or `node:*`; the renderer never imports `electron`,
   `node:fs` or `@/sdk`; violations fail CI.

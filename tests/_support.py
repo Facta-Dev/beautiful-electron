@@ -1,4 +1,4 @@
-"""Shared helpers for the beautifulelectron test suites."""
+"""Shared helpers for the beautiful-electron test suites."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# beautifulelectron — agent instructions
+# beautiful-electron — agent instructions
 
 <!-- model-routing:ollama -->
 ## Model routing (Claude Code + Ollama)

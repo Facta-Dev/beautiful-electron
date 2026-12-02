@@ -7,8 +7,8 @@
     "name": "Facta-Dev",
     "url": "https://github.com/Facta-Dev"
   },
-  "homepage": "https://github.com/Facta-Dev/beautifulelectron",
-  "repository": "https://github.com/Facta-Dev/beautifulelectron",
+  "homepage": "https://github.com/Facta-Dev/beautiful-electron",
+  "repository": "https://github.com/Facta-Dev/beautiful-electron",
   "license": "MIT",
   "keywords": [
     "best-practices",
@@ -38,9 +38,9 @@
           "Review Electron code with cited rules",
           "Port legacy or web desktop apps to Electron"
         ],
-        "websiteURL": "https://github.com/Facta-Dev/beautifulelectron",
-        "supportURL": "https://github.com/Facta-Dev/beautifulelectron/issues",
-        "privacyPolicyURL": "https://github.com/Facta-Dev/beautifulelectron/blob/main/PRIVACY.md",
+        "websiteURL": "https://github.com/Facta-Dev/beautiful-electron",
+        "supportURL": "https://github.com/Facta-Dev/beautiful-electron/issues",
+        "privacyPolicyURL": "https://github.com/Facta-Dev/beautiful-electron/blob/main/PRIVACY.md",
         "defaultPrompt": [
           "Review this Electron preload bridge and list what to fix first",
           "Port this Electron 20 app to Electron 45 with the same behavior",
