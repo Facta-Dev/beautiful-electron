@@ -1,0 +1,172 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-electron — Offline Outbox & Sync",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "outbox-algorithm.workflow.html"
+  },
+  "lanes": [
+    { "id": "vm", "label": "ViewModel" },
+    { "id": "core", "label": "Core use case" },
+    { "id": "outbox", "label": "Outbox" },
+    { "id": "sdk", "label": "SDK" },
+    { "id": "api", "label": "Backend API" }
+  ],
+  "phases": [
+    { "id": "read", "label": "Read the projection", "fromCol": 0, "toCol": 1 },
+    { "id": "flush", "label": "Enqueue and flush", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "settle", "label": "Settle or retry", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["ask", "usecase", "enqueue", "dispatch", "backend", "result", "notify"],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "vm",
+      "col": 0,
+      "type": "backend",
+      "label": "ViewModel asks",
+      "sublabel": "CorePort.rpc('leads.moveStage', …)",
+      "sources": [{"path": "examples/minimal/src/viewmodel.ts", "line": 41, "end_line": 73}]
+    },
+    {
+      "id": "usecase",
+      "lane": "core",
+      "col": 1,
+      "type": "backend",
+      "label": "Core use case",
+      "sublabel": "projection first · permission hint",
+      "yOffset": -46,
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 190, "end_line": 207}]
+    },
+    {
+      "id": "cache",
+      "lane": "core",
+      "col": 1,
+      "type": "database",
+      "label": "SQLite projection",
+      "sublabel": "WAL · per-tenant db · reset-and-resync",
+      "yOffset": 46,
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 229, "end_line": 232}]
+    },
+    {
+      "id": "enqueue",
+      "lane": "outbox",
+      "col": 2,
+      "type": "database",
+      "label": "Outbox write",
+      "sublabel": "Idempotency-Key · per-entity ordering",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 204, "end_line": 207}]
+    },
+    {
+      "id": "dispatch",
+      "lane": "sdk",
+      "col": 3,
+      "type": "backend",
+      "label": "SDK flush",
+      "sublabel": "net.fetch · timeout · AbortSignal",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 196, "end_line": 201}]
+    },
+    {
+      "id": "backend",
+      "lane": "api",
+      "col": 4,
+      "type": "external",
+      "label": "Backend API",
+      "sublabel": "200 · 202 Accepted · 409",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 202, "end_line": 207}]
+    },
+    {
+      "id": "result",
+      "lane": "core",
+      "col": 4,
+      "type": "backend",
+      "label": "Typed result",
+      "sublabel": "conflict · retryable · synced",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 204, "end_line": 207}]
+    },
+    {
+      "id": "retry",
+      "lane": "outbox",
+      "col": 4,
+      "type": "backend",
+      "label": "Retry with backoff",
+      "sublabel": "jitter · honor Retry-After",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 197, "end_line": 199}]
+    },
+    {
+      "id": "realtime",
+      "lane": "sdk",
+      "col": 5,
+      "type": "backend",
+      "label": "Realtime event",
+      "sublabel": "dedupe by event ID · resyncRequired",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 221, "end_line": 225}]
+    },
+    {
+      "id": "notify",
+      "lane": "vm",
+      "col": 5,
+      "type": "frontend",
+      "label": "Coalesced update",
+      "sublabel": "≤ 30 Hz · loading → ready | offline | error",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 221, "end_line": 225}]
+    }
+  ],
+  "edges": [
+    { "id": "o1", "from": "ask", "to": "usecase", "label": "rpc" },
+    { "id": "o2", "from": "usecase", "to": "cache", "label": "read projection", "variant": "dashed" },
+    { "id": "o3", "from": "usecase", "to": "enqueue", "label": "offline mutation" },
+    { "id": "o4", "from": "enqueue", "to": "dispatch", "label": "flush", "variant": "emphasis" },
+    { "id": "o5", "from": "dispatch", "to": "backend", "label": "net.fetch + Idempotency-Key", "variant": "emphasis" },
+    { "id": "o6", "from": "backend", "to": "result", "label": "200 · 202 · 409" },
+    { "id": "o7", "from": "result", "to": "notify", "label": "status" },
+    { "id": "o8", "from": "backend", "to": "retry", "label": "5xx · network · rateLimited" },
+    { "id": "o9", "from": "retry", "to": "dispatch", "label": "backoff + jitter" },
+    { "id": "o10", "from": "backend", "to": "realtime", "label": "event push" },
+    { "id": "o11", "from": "realtime", "to": "notify", "label": "coalesced" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The outbox is the durable spool",
+      "items": [
+        "offline is a first-class mode: the local SQLite DB is a projection cache, and offline mutations go to an outbox with Idempotency-Key, retry/backoff and per-entity ordering",
+        "long operations (202 Accepted) are tracked and survive restarts; conflicts are typed results, not silent overwrites",
+        "the outbox lives in core, next to the SDK and SQLite — never in the renderer, whose storage is not durable state"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Projection cache vs the outbox",
+      "items": [
+        "SQLite in core is WAL, prepared statements, batched transactions, forward-only migrations, and reset-and-resync on corruption — the server holds the truth",
+        "a renderer write to localStorage or IndexedDB is not durable state: clear partitions on sign-out, keep sensitive caches non-persistent",
+        "the Idempotency-Key is the delivery contract: replayed mutations converge instead of double-applying"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Delivery and dedupe",
+      "items": [
+        "realtime is optional and degradable (auto | websocket | sse | polling | off); the app is fully correct with polling or none",
+        "at-least-once delivery with dedupe by event ID, resyncRequired after gaps, and renderer updates coalesced to ≤ 30 Hz",
+        "every SDK call carries a timeout and cancellation (AbortSignal); the SDK refuses origins outside the policy/tenant allowlist"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "This repo ships the contract, not the runtime",
+      "items": [
+        "beautiful-electron is a skills/lints repo: the outbox above is the taught async/sync path from electron-best-practices, not running code",
+        "the worked example examples/minimal is fully synchronous — an in-memory InMemoryNotes adapter with no queue, no SQLite and no outbox — so the sync path is the only one it executes",
+        "the durable outbox belongs to the application the skill produces, and its existence is proven by the skill's offline and Idempotency-Key contract"
+      ]
+    }
+  ]
+}

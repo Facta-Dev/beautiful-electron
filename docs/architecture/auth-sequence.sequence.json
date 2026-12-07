@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-electron — IPC sender authorization (the trust boundary)",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "views": [
+      {
+        "id": "request",
+        "label": "Authorize",
+        "focus": ["page", "preload", "main", "domain"],
+        "note": "The page calls one typed bridge function; main checks the sender before parsing the payload."
+      },
+      {
+        "id": "credential",
+        "label": "Credential",
+        "focus": ["main", "keystore"],
+        "note": "The credential boundary the playbook mandates; not wired into the in-memory example."
+      }
+    ],
+    "output": "docs/architecture/auth-sequence.sequence.html"
+  },
+  "participants": [
+    {
+      "id": "page",
+      "type": "frontend",
+      "label": "Renderer page",
+      "sublabel": "app://index.html · sandboxed",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 15, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "preload",
+      "type": "frontend",
+      "label": "Preload bridge",
+      "sublabel": "contextBridge · one typed call",
+      "sources": [
+        { "path": "examples/minimal/src/preload.ts", "line": 6, "end_line": 17 }
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "label": "Main · ipc-pep",
+      "sublabel": "ipcMain.handle('rpc')",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 41, "end_line": 67 }
+      ]
+    },
+    {
+      "id": "domain",
+      "type": "backend",
+      "label": "Domain · NotesViewModel",
+      "sublabel": "pure · no electron import",
+      "sources": [
+        { "path": "examples/minimal/src/viewmodel.ts", "line": 21, "end_line": 50 }
+      ]
+    },
+    {
+      "id": "keystore",
+      "type": "security",
+      "label": "SecretStorePort",
+      "sublabel": "safeStorage · core memory",
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-security.md", "line": 92, "end_line": 103 }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 425, "label": "Authorize, then act" },
+    { "from": 430, "to": 520, "label": "Result back to the page" }
+  ],
+  "messages": [
+    { "id": "a1", "from": "page", "to": "preload", "y": 170, "label": "window.hmd.list()" },
+    {
+      "id": "a2",
+      "from": "preload",
+      "to": "main",
+      "y": 206,
+      "label": "invoke('rpc', { type:'notes.list', payload:{} })",
+      "variant": "emphasis"
+    },
+    {
+      "id": "a3",
+      "from": "main",
+      "to": "domain",
+      "y": 258,
+      "label": "authorize(sender) -> notes.list()",
+      "note": "frame url null / child frame / wrong origin / unknown type / schema fail each reject before the payload is parsed (main.ts:41-67)"
+    },
+    {
+      "id": "a4",
+      "from": "main",
+      "to": "keystore",
+      "y": 335,
+      "label": "SecretStorePort.get/set (safeStorage)",
+      "variant": "security",
+      "note": "documented rule, not exercised by the in-memory example: access token in core memory, refresh token safeStorage-encrypted"
+    },
+    {
+      "id": "a5",
+      "from": "domain",
+      "to": "main",
+      "y": 412,
+      "label": "{ ok:true, value:[notes] } | { ok:false, error }",
+      "variant": "return"
+    },
+    { "id": "a6", "from": "main", "to": "preload", "y": 436, "label": "Result (JSON value, never a host object)" },
+    { "id": "a7", "from": "preload", "to": "page", "y": 460, "label": "promise resolves -> render status", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "page", "from": 164, "to": 466, "type": "frontend" },
+    { "participant": "preload", "from": 164, "to": 462, "type": "frontend" },
+    { "participant": "main", "from": 200, "to": 439, "type": "backend" },
+    { "participant": "domain", "from": 252, "to": 414, "type": "backend" },
+    { "participant": "keystore", "from": 324, "to": 355, "type": "security" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The trust boundary is the sender check",
+      "items": [
+        "there is no username/password in this repo: 'auth' maps to the IPC authorization that main runs before touching the payload",
+        "main.ts rejects a null frame, a child frame, a wrong origin, an unregistered type and a schema failure, in that order (main.ts:41-67)",
+        "the preload exposes named functions only (hmd.list / hmd.add); there is no generic channel string and no ipcRenderer in the page"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The credential boundary is a port, not a token in the page",
+      "items": [
+        "SecretStorePort wraps safeStorage: only opaque blobs are persisted, never plaintext, never in the renderer (security.md:92-103)",
+        "the access token lives in core memory only; the refresh token is safeStorage-encrypted",
+        "the minimal example holds no secret at all - it is in-memory, so this edge is the playbook's rule, not a wired call"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "One bridge, one envelope",
+      "items": [
+        "only JSON-serializable data crosses the bridge; a host or complex object is never bridged",
+        "the domain layer imports no electron or node:*, so the ViewModel is testable with node:test and no Electron binary",
+        "every answer is a Result: { ok:true, value } or { ok:false, error }, never a thrown string across the process boundary"
+      ]
+    }
+  ]
+}

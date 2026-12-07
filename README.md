@@ -267,16 +267,24 @@ Beautiful Electron is part of the Beautiful series for the facta playbooks:
 ## Architecture diagrams
 
 Architecture diagrams are generated with [Archify](https://github.com/tt-a1i/archify)
-into `docs/architecture/` as standalone HTML plus the typed JSON source - never
-hand-drawn:
+into `docs/architecture/` as standalone, explorable HTML pages plus the typed JSON
+source and an SVG export - never hand-drawn. Regenerate the set after a structural
+change, cite file:line evidence, and keep nothing under `docs/` imported by the build.
 
-```bash
-npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
-```
+<p align="center">
+  <img src="docs/architecture/c4-containers.svg" alt="Beautiful Electron container architecture: the main process, the preload bridge and the sandboxed renderer in three trust zones, the window-free core utility process behind the Backend API and the secret store, with the Agent Skills, the ESLint drop-in and the CI gates framed as the delivery mechanism" width="820">
+</p>
 
-The set covers C4 containers, slices, auth and outbox sequences/workflows,
-data flow and runtime lifecycle. Regenerate it after a structural change; cite file:line
-evidence; nothing under `docs/` is imported by the build.
+| Diagram | SVG | What it shows |
+|---|---|---|
+| [c4-containers](docs/architecture/c4-containers.html) | [svg](docs/architecture/c4-containers.svg) | Container view: the three trust zones (main, preload, sandboxed renderer) plus the window-free core utility process, the Backend API and the secret store, with the Agent Skills, the ESLint drop-in and the CI gates framed as the delivery mechanism |
+| [services-slices](docs/architecture/services-slices.architecture.html) | [svg](docs/architecture/services-slices.architecture.svg) | Module topology: the three processes with the core's adapters, application and domain layering, the `no-restricted-imports` walls between them, and the tests and scripts that prove the walls fire |
+| [auth-algorithm](docs/architecture/auth-algorithm.workflow.html) | [svg](docs/architecture/auth-algorithm.workflow.svg) | The IPC algorithm: the sender is checked before the payload is parsed, the core authorizes, the server decides, and a rejection is an error value, not a throw |
+| [outbox-algorithm](docs/architecture/outbox-algorithm.workflow.html) | [svg](docs/architecture/outbox-algorithm.workflow.svg) | The async path adapted from a transactional outbox: the durable spool in the core, delivery and dedupe through the SDK, and the projection cache that is not the outbox |
+| [auth-sequence](docs/architecture/auth-sequence.sequence.html) | [svg](docs/architecture/auth-sequence.sequence.svg) | One typed RPC in time: the renderer page, the one preload bridge, Main's `ipc-pep` sender check and the core's use case, with the secret held behind the `SecretStorePort` so the page never receives a token |
+| [outbox-sequence](docs/architecture/outbox-sequence.sequence.html) | [svg](docs/architecture/outbox-sequence.sequence.svg) | The async path in time: the promise round-trip over the bridge and `ipc-pep` into the core use case, with realtime as a push, not a poll |
+| [database-dataflow](docs/architecture/database-dataflow.dataflow.html) | [svg](docs/architecture/database-dataflow.dataflow.svg) | Where state lives across Renderer, Preload, Main, Core and Stores: every layer runs where its dependencies live, secrets stay in the main-side stores, and nothing on the must-not-leak list reaches the page |
+| [runtime-lifecycle](docs/architecture/runtime-lifecycle.lifecycle.html) | [svg](docs/architecture/runtime-lifecycle.lifecycle.svg) | The app lifecycle: `app.whenReady`, `createWindow()`, serving `rpc` over `app://`, `window-all-closed`, `app.quit()` and the macOS `activate` path - the window is the lifecycle unit |
 
 ## License
 

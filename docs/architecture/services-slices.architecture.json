@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-electron — Processes & Walls",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "services-slices.architecture.html"
+  },
+  "components": [
+    {
+      "id": "renderer",
+      "type": "frontend",
+      "label": "Renderer",
+      "sublabel": "views · viewmodels",
+      "pos": [40, 100],
+      "size": [170, 60],
+      "sources": [{"path": "examples/minimal/src/viewmodel.ts", "line": 1, "end_line": 93}]
+    },
+    {
+      "id": "preload",
+      "type": "security",
+      "label": "Preload bridge",
+      "sublabel": "typed contextBridge",
+      "pos": [330, 100],
+      "size": [190, 60],
+      "sources": [{"path": "examples/minimal/src/preload.ts", "line": 1, "end_line": 17}]
+    },
+    {
+      "id": "main",
+      "type": "security",
+      "label": "Main process",
+      "sublabel": "IPC PEP · windows · safeStorage",
+      "pos": [640, 100],
+      "size": [190, 60],
+      "sources": [
+        {"path": "examples/minimal/src/main.ts", "line": 41, "end_line": 67},
+        {"path": "examples/minimal/src/main.ts", "line": 85, "end_line": 91}
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core utility process",
+      "sublabel": "use cases · SDK · SQLite · outbox",
+      "pos": [950, 100],
+      "size": [200, 60],
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 190, "end_line": 212}]
+    },
+    {
+      "id": "domain",
+      "type": "backend",
+      "label": "domain",
+      "sublabel": "entities · rules · events",
+      "pos": [330, 280],
+      "size": [170, 60],
+      "sources": [{"path": "skills/electron-best-practices/references/electron-architecture.md", "line": 14, "end_line": 14}]
+    },
+    {
+      "id": "application",
+      "type": "backend",
+      "label": "application",
+      "sublabel": "use cases · ports · outbox",
+      "pos": [640, 280],
+      "size": [190, 60],
+      "sources": [{"path": "skills/electron-best-practices/references/electron-architecture.md", "line": 15, "end_line": 15}]
+    },
+    {
+      "id": "contracts",
+      "type": "backend",
+      "label": "contracts",
+      "sublabel": "DTOs · IPC schemas · policy",
+      "pos": [950, 280],
+      "size": [190, 60],
+      "sources": [{"path": "skills/electron-best-practices/references/electron-architecture.md", "line": 20, "end_line": 20}]
+    },
+    {
+      "id": "lint-walls",
+      "type": "security",
+      "label": "no-restricted-imports",
+      "sublabel": "layer walls",
+      "pos": [40, 400],
+      "size": [190, 60],
+      "sources": [{"path": "lints/eslint.config.mjs", "line": 80, "end_line": 160}]
+    },
+    {
+      "id": "tests",
+      "type": "backend",
+      "label": "tests/ · scripts",
+      "sublabel": "check-lints · check-build",
+      "pos": [330, 400],
+      "size": [190, 60],
+      "sources": [{"path": "scripts/check-lints.sh", "line": 1, "end_line": 10}]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Renderer — untrusted",
+      "wraps": ["renderer"]
+    },
+    {
+      "kind": "region",
+      "label": "Main — thin trust anchor",
+      "wraps": ["preload", "main"]
+    },
+    {
+      "kind": "region",
+      "label": "Core process — no UI",
+      "wraps": ["core"]
+    },
+    {
+      "kind": "region",
+      "label": "Layer contract — runs inside core",
+      "wraps": ["domain", "application", "contracts"]
+    },
+    {
+      "kind": "region",
+      "label": "Enforcement — the walls and their proof",
+      "wraps": ["lint-walls", "tests"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "s1",
+      "from": "renderer",
+      "to": "preload",
+      "label": "typed rpc",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s2",
+      "from": "preload",
+      "to": "main",
+      "label": "invoke('rpc')",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s3",
+      "from": "main",
+      "to": "core",
+      "label": "validated IPC",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s4",
+      "from": "core",
+      "to": "application",
+      "label": "hosts use cases",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "s5",
+      "from": "application",
+      "to": "domain",
+      "label": "uses rules",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "s6",
+      "from": "contracts",
+      "to": "core",
+      "label": "defines IPC schemas",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "s7",
+      "from": "lint-walls",
+      "to": "renderer",
+      "label": "guards",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s8",
+      "from": "lint-walls",
+      "to": "domain",
+      "label": "guards",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s9",
+      "from": "tests",
+      "to": "domain",
+      "label": "tests",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Three trust zones, three jobs",
+      "items": [
+        "Main is the thin trust anchor (windows, app:// protocol, safeStorage, updater, and the IPC policy enforcement point); Core (a utility process) is the brain; the Renderer is untrusted and draws state only",
+        "the mapping is the whole point: a layer that must not import electron also never runs where electron is in scope — domain/application run in core, never in main",
+        "one renderer per window, created lazily and destroyed (not hidden) when heavy"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The layer contract",
+      "items": [
+        "domain (entities, rules, events) and application (use cases, ports, outbox) never import electron, node:* or the DOM — platform access goes through ports in adapters",
+        "adapters/in are IPC and OS-event handlers and ViewModels; adapters/out are the SDK client, realtime, SQLite, keystore and updater; platform is the only place process.platform branches",
+        "contracts holds DTOs, IPC schemas, error codes and the policy schema; cross-slice access goes through contracts only"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The walls, and their proof",
+      "items": [
+        "no-restricted-imports pins three walls: domain/application never import electron or node:*; the renderer never imports electron, node:* or the SDK; the preload never imports the renderer or core internals",
+        "lints/check/ is the violation harness: one deliberate file per rule with a // expect:<rule> marker plus a clean control; scripts/check-lints.sh fails if a marked rule stays quiet or an unmarked one fires",
+        "the fix for a wall violation is to re-cut the layout, never to weaken, rename or delete the rule, and never to silence it with a described disable"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What ships here",
+      "items": [
+        "this repository ships the contract, not an application: the module layout above is the layout the skills teach and the lint config guards",
+        "per-target tsconfigs (main, preload, core, renderer) with distinct lib/types mean the renderer cannot import Electron or Node types and main/core cannot see DOM types",
+        "when the skill and the config disagree, the config wins and the skill text is fixed — the machine gate is the truth"
+      ]
+    }
+  ]
+}

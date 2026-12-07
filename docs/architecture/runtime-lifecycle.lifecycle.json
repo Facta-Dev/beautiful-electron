@@ -1,0 +1,119 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "beautiful-electron — Runtime lifecycle",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "docs/architecture/runtime-lifecycle.lifecycle.html"
+  },
+  "mainPath": ["ready", "create", "run", "closed", "quit"],
+  "states": [
+    {
+      "id": "ready",
+      "type": "start",
+      "label": "app.whenReady",
+      "sublabel": "register app:// protocol",
+      "step": "01",
+      "tag": "entry",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 94, "end_line": 99 }
+      ]
+    },
+    {
+      "id": "create",
+      "type": "active",
+      "label": "createWindow()",
+      "sublabel": "sandbox · show on ready-to-show",
+      "step": "02",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 69, "end_line": 80 }
+      ]
+    },
+    {
+      "id": "run",
+      "type": "active",
+      "label": "Serving 'rpc'",
+      "sublabel": "PEP on every call",
+      "step": "03",
+      "tag": "steady",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 85, "end_line": 92 }
+      ]
+    },
+    {
+      "id": "closed",
+      "type": "decision",
+      "label": "window-all-closed",
+      "sublabel": "quit, except darwin",
+      "step": "04",
+      "tag": "gate",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 108, "end_line": 112 }
+      ]
+    },
+    {
+      "id": "quit",
+      "type": "success",
+      "label": "app.quit()",
+      "sublabel": "non-darwin exit",
+      "step": "05",
+      "tag": "terminal",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 109, "end_line": 111 }
+      ]
+    },
+    {
+      "id": "reactivate",
+      "type": "waiting",
+      "label": "activate (macOS)",
+      "sublabel": "recreate when no window",
+      "tag": "pause",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 101, "end_line": 105 }
+      ]
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "ready", "to": "create" },
+    { "id": "t2", "from": "create", "to": "run" },
+    { "id": "t3", "from": "run", "to": "closed" },
+    { "id": "t4", "from": "closed", "to": "quit", "label": "not darwin" },
+    { "id": "t5", "from": "closed", "to": "reactivate", "label": "darwin" },
+    { "id": "t6", "from": "reactivate", "to": "create", "label": "no window" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The window is the lifecycle unit",
+      "items": [
+        "the window starts hidden and shows only on ready-to-show, so the user never sees a blank frame",
+        "webPreferences is locked: contextIsolation true, nodeIntegration false, sandbox true (main.ts:69-83)",
+        "the renderer never opens windows - setWindowOpenHandler denies every popup, and navigation is a main-process decision"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "app:// before the first window",
+      "items": [
+        "the app:// scheme is registered privileged (standard + secure) before the first BrowserWindow, so the page origin is opaque, not the file system",
+        "file:// in a privileged window is a Must fix; the sender-origin check in the rpc handler only means something under app://",
+        "the protocol handler serves the page, so CSP is set by the handler, not a <meta> tag"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Quit is a platform decision",
+      "items": [
+        "on macOS the app stays running after the last window closes and recreates it on activate; elsewhere window-all-closed quits",
+        "every rpc call re-runs the PEP - the trust check is per-message, not per-session",
+        "fuses are flipped at packaging, before signing, so the shipped binary cannot RunAsNode or accept NODE_OPTIONS"
+      ]
+    }
+  ]
+}

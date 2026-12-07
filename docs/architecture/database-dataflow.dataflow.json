@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "beautiful-electron — Dataflow: where state lives across processes",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "docs/architecture/database-dataflow.dataflow.html"
+  },
+  "stages": [
+    { "label": "Renderer" },
+    { "label": "Preload" },
+    { "label": "Main" },
+    { "label": "Core" },
+    { "label": "Stores" }
+  ],
+  "nodes": [
+    {
+      "id": "renderer",
+      "type": "frontend",
+      "label": "Renderer",
+      "sublabel": "React views · no data",
+      "stage": 0,
+      "row": 1,
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 18, "end_line": 18 }
+      ]
+    },
+    {
+      "id": "preload",
+      "type": "frontend",
+      "label": "Preload",
+      "sublabel": "typed bridge · JSON only",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        { "path": "examples/minimal/src/preload.ts", "line": 6, "end_line": 17 }
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "label": "Main · ipc-pep",
+      "sublabel": "windows · safeStorage · policy",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 69, "end_line": 83 }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core (utilityProcess)",
+      "sublabel": "domain · application · SDK",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 29, "end_line": 37 }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "database",
+      "label": "In-memory domain",
+      "sublabel": "the example's store",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        { "path": "examples/minimal/src/viewmodel.ts", "line": 80, "end_line": 93 }
+      ]
+    },
+    {
+      "id": "keystore",
+      "type": "database",
+      "label": "safeStorage / SecretStore",
+      "sublabel": "encrypted blobs · OS keystore",
+      "stage": 4,
+      "row": 0,
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-security.md", "line": 92, "end_line": 103 }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "type": "database",
+      "label": "SQLite",
+      "sublabel": "durable domain data",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 45, "end_line": 56 }
+      ]
+    }
+  ],
+  "flows": [
+    { "id": "f1", "from": "renderer", "to": "preload", "label": "typed call" },
+    { "id": "f2", "from": "preload", "to": "main", "label": "invoke('rpc')", "variant": "emphasis" },
+    { "id": "f3", "from": "main", "to": "core", "label": "rpc / postMessage" },
+    { "id": "f4", "from": "core", "to": "memory", "label": "read / write", "variant": "dashed" },
+    { "id": "f5", "from": "core", "to": "sqlite", "label": "RepositoryPort", "variant": "dashed" },
+    { "id": "f6", "from": "main", "to": "keystore", "label": "SecretStorePort", "variant": "security" },
+    { "id": "f7", "from": "core", "to": "main", "label": "Result", "variant": "dashed" },
+    { "id": "f8", "from": "main", "to": "preload", "label": "Result", "variant": "dashed" },
+    { "id": "f9", "from": "preload", "to": "renderer", "label": "status union", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Every layer runs where its dependencies live",
+      "items": [
+        "the renderer holds no data and never imports electron or node:* - it renders a state and forwards an event",
+        "the preload is the only bridge: named functions, JSON-serializable values only, no ipcRenderer in the page",
+        "the main process owns windows, safeStorage and the IPC PEP; the core owns the domain and application state"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Three stores, three jobs",
+      "items": [
+        "the in-memory domain store is what the minimal example ships - lost on quit, no durability",
+        "SQLite is the durable domain store the playbook's RepositoryPort targets, with an IdempotencyKey on writes",
+        "safeStorage is the credential store: opaque encrypted blobs, never plaintext, never in a renderer"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The data that must not leak",
+      "items": [
+        "an access token lives in core memory only; a refresh token is safeStorage-encrypted (security.md:92-103)",
+        "the renderer's CSP is connect-src 'none' - it makes no network requests, so no data exfiltrates through the page",
+        "only a Result crosses the bridge back to the renderer: { ok, value } or { ok, error }, never a host object"
+      ]
+    }
+  ]
+}

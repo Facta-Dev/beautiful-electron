@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-electron — Async delivery sequence (no outbox)",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "docs/architecture/outbox-sequence.sequence.html"
+  },
+  "participants": [
+    {
+      "id": "vm",
+      "type": "backend",
+      "label": "ViewModel",
+      "sublabel": "CorePort · status union",
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 61, "end_line": 69 }
+      ]
+    },
+    {
+      "id": "bridge",
+      "type": "frontend",
+      "label": "Preload bridge",
+      "sublabel": "typed RPC",
+      "sources": [
+        { "path": "examples/minimal/src/preload.ts", "line": 6, "end_line": 17 }
+      ]
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "label": "Main · ipc-pep",
+      "sublabel": "sender · capability · schema",
+      "sources": [
+        { "path": "examples/minimal/src/main.ts", "line": 85, "end_line": 92 }
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core · application",
+      "sublabel": "use case · sync/outbox",
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 29, "end_line": 37 }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "label": "Backend / SDK",
+      "sublabel": "net.fetch · the authority",
+      "sources": [
+        { "path": "skills/electron-best-practices/references/electron-architecture.md", "line": 45, "end_line": 56 }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 160, "to": 380, "label": "Command out through the PEP" },
+    { "from": 396, "to": 560, "label": "Result back, then realtime push" }
+  ],
+  "messages": [
+    {
+      "id": "o1",
+      "from": "vm",
+      "to": "bridge",
+      "y": 170,
+      "label": "CorePort.rpc('leads.moveStage', …)",
+      "variant": "emphasis"
+    },
+    { "id": "o2", "from": "bridge", "to": "main", "y": 206, "label": "invoke('rpc') — one envelope" },
+    { "id": "o3", "from": "main", "to": "core", "y": 242, "label": "PEP: sender, capability, schema -> use case" },
+    {
+      "id": "o4",
+      "from": "core",
+      "to": "api",
+      "y": 278,
+      "label": "port -> SDK (net.fetch), IdempotencyKey",
+      "variant": "emphasis"
+    },
+    { "id": "o5", "from": "api", "to": "core", "y": 314, "label": "Result<Lead>", "variant": "return" },
+    { "id": "o6", "from": "core", "to": "main", "y": 350, "label": "Result", "variant": "return" },
+    { "id": "o7", "from": "main", "to": "bridge", "y": 414, "label": "Result (JSON value)" },
+    { "id": "o8", "from": "bridge", "to": "vm", "y": 450, "label": "status = ready | error", "variant": "return" },
+    {
+      "id": "o9",
+      "from": "api",
+      "to": "core",
+      "y": 500,
+      "label": "realtime 'funnels.lead.updated' -> dedupe -> coalesced update",
+      "variant": "dashed"
+    },
+    { "id": "o10", "from": "core", "to": "vm", "y": 540, "label": "push snapshot through the bridge", "variant": "dashed" }
+  ],
+  "activations": [
+    { "participant": "vm", "from": 164, "to": 360, "type": "backend" },
+    { "participant": "bridge", "from": 164, "to": 360, "type": "frontend" },
+    { "participant": "main", "from": 200, "to": 360, "type": "backend" },
+    { "participant": "core", "from": 236, "to": 356, "type": "backend" },
+    { "participant": "api", "from": 272, "to": 324, "type": "external" },
+    { "participant": "core", "from": 494, "to": 548, "type": "backend" },
+    { "participant": "vm", "from": 534, "to": 548, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The outbox role, adapted",
+      "items": [
+        "there is no transactional outbox in this repo: the minimal example is an in-memory notes app with no durable queue",
+        "the playbook names sync/outbox as an application-layer responsibility (architecture.md:12-20), spooling changes for delivery when offline",
+        "the durable store is the backend; the desktop client is a reader that pushes commands and receives snapshots"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The async path is the promise round-trip",
+      "items": [
+        "ipcRenderer.invoke returns a promise, so the request and the response are already asynchronous over the bridge",
+        "the use case carries an IdempotencyKey so a retried command cannot double-apply on the server",
+        "the PEP runs first every time: sender, window capability and strict schema before the use case sees a byte"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Realtime is a push, not a poll",
+      "items": [
+        "the realtime topic funnels.lead.updated is deduplicated and coalesced into a cache refresh, not a fan-out of writes",
+        "errors are values: a Result crosses the bridge, so a failure is a state the ViewModel maps, not a thrown exception",
+        "the ViewModel owns the status union (loading | ready | empty | error | policy-blocked), and the View only renders it"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-electron — Container Architecture",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "c4-containers.html"
+  },
+  "components": [
+    {
+      "id": "agent-runtime",
+      "type": "external",
+      "label": "Agent runtime",
+      "sublabel": "Claude Code · Codex · Copilot",
+      "pos": [30, 120],
+      "size": [180, 60],
+      "sources": [{"path": "README.md", "line": 24, "end_line": 25}]
+    },
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "Agent Skills",
+      "sublabel": "best-practices · review · port",
+      "pos": [30, 240],
+      "size": [190, 60],
+      "sources": [{"path": "README.md", "line": 11, "end_line": 21}]
+    },
+    {
+      "id": "lints",
+      "type": "backend",
+      "label": "ESLint drop-in",
+      "sublabel": "layer walls · no remote code",
+      "pos": [30, 360],
+      "size": [180, 60],
+      "sources": [{"path": "lints/eslint.config.mjs", "line": 1, "end_line": 20}]
+    },
+    {
+      "id": "ci",
+      "type": "cloud",
+      "label": "CI gates",
+      "sublabel": "check-lints · check-build · tsc per target",
+      "pos": [30, 480],
+      "size": [180, 60],
+      "sources": [{"path": "scripts/check-lints.sh", "line": 1, "end_line": 10}]
+    },
+    {
+      "id": "renderer",
+      "type": "frontend",
+      "label": "Renderer",
+      "sublabel": "Views · ViewModels (untrusted)",
+      "pos": [360, 240],
+      "size": [160, 60],
+      "sources": [{"path": "examples/minimal/src/viewmodel.ts", "line": 1, "end_line": 93}]
+    },
+    {
+      "id": "preload",
+      "type": "security",
+      "label": "Preload bridge",
+      "sublabel": "typed contextBridge",
+      "pos": [650, 240],
+      "size": [160, 60],
+      "sources": [{"path": "examples/minimal/src/preload.ts", "line": 1, "end_line": 17}]
+    },
+    {
+      "id": "main",
+      "type": "security",
+      "label": "Main process",
+      "sublabel": "IPC PEP · windows · safeStorage",
+      "pos": [930, 240],
+      "size": [170, 60],
+      "sources": [
+        {"path": "examples/minimal/src/main.ts", "line": 41, "end_line": 67},
+        {"path": "examples/minimal/src/main.ts", "line": 85, "end_line": 91}
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Core utility process",
+      "sublabel": "use cases · SDK · SQLite · outbox",
+      "pos": [1230, 240],
+      "size": [180, 60],
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 190, "end_line": 212}]
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "label": "Backend API",
+      "sublabel": "net.fetch · the server authorizes",
+      "pos": [1230, 400],
+      "size": [190, 60],
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 202, "end_line": 203}]
+    },
+    {
+      "id": "secrets",
+      "type": "database",
+      "label": "Secret store",
+      "sublabel": "safeStorage · OS keystore",
+      "pos": [930, 400],
+      "size": [180, 60],
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 246, "end_line": 259}]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Delivery — skills, lints, CI gates",
+      "wraps": ["skills", "lints", "ci"]
+    },
+    {
+      "kind": "region",
+      "label": "The application it produces",
+      "wraps": ["renderer", "preload", "main", "core"]
+    },
+    {
+      "kind": "region",
+      "label": "External systems",
+      "wraps": ["api", "secrets"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "k1",
+      "from": "agent-runtime",
+      "to": "skills",
+      "label": "loads",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "k2",
+      "from": "skills",
+      "to": "lints",
+      "label": "same rules",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "k3",
+      "from": "lints",
+      "to": "ci",
+      "label": "must fire",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "k4",
+      "from": "skills",
+      "to": "renderer",
+      "label": "agent writes the app",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "k5",
+      "from": "renderer",
+      "to": "preload",
+      "label": "typed rpc",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "k6",
+      "from": "preload",
+      "to": "main",
+      "label": "invoke('rpc')",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "k7",
+      "from": "main",
+      "to": "core",
+      "label": "validated IPC",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "k8",
+      "from": "core",
+      "to": "api",
+      "label": "net.fetch · SDK",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "k9",
+      "from": "main",
+      "to": "secrets",
+      "label": "safeStorage read/write",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Three trust zones, three jobs",
+      "items": [
+        "Main is the thin trust anchor (windows, app:// protocol, safeStorage, updater, and the IPC policy enforcement point); Core (a utility process) is the brain (use cases, SDK, SQLite, outbox); the Renderer draws state and sends intents",
+        "the session and the SDK live in core, the OS lives in main, and the renderer sees only typed functions over the bridge",
+        "the renderer is untrusted: sandboxed, context-isolated, no Node, no network of its own (CSP connect-src 'none'), no secrets"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The delivery mechanism",
+      "items": [
+        "three skills ship: electron-best-practices loads on every Electron edit, electron-review writes a prioritized report, electron-port ports another stack with the tests first",
+        "lints/eslint.config.mjs is a copy-in ESLint 9 flat config; lints/check/ is the violation harness — one deliberate file per rule with a // expect:<rule> marker plus a clean control",
+        "scripts/check-lints.sh fails if a marked rule stays quiet, if anything unmarked fires, or if tsc --noEmit fails; scripts/check-build.sh type-checks the examples"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust and secrets",
+      "items": [
+        "every IPC message is authenticated by sender origin, authorized by the window capability table, and parsed by a schema — sender verification happens before the payload is touched",
+        "the access token lives only in core memory; the refresh token is safeStorage-encrypted; the renderer never receives a token",
+        "safeStorage refuses a plaintext-equivalent backend (Linux basic_text) unless policy explicitly allows it, then falls back to 'sign in each session'"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What this repo is not",
+      "items": [
+        "there is no runtime here: the skills are instructions and reference text only — no network calls, no data collected (PRIVACY.md)",
+        "there is no backend, no database and no queue in this repository; the Backend API is the external system the taught contract talks to",
+        "the package is a plugin: plugin.json carries the com.openai interface block, and scripts/package-openai-plugin.py ships it to Codex and ChatGPT"
+      ]
+    }
+  ]
+}

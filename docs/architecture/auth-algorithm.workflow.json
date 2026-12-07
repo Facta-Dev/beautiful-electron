@@ -1,0 +1,164 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-electron — IPC Sender Auth & Authorization",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-electron.git",
+      "provider": "github",
+      "revision": "5b9eca478cc8b90ca2aef7982b1309daaeafaea0"
+    },
+    "output": "auth-algorithm.workflow.html"
+  },
+  "lanes": [
+    { "id": "view", "label": "View" },
+    { "id": "vm", "label": "ViewModel" },
+    { "id": "bridge", "label": "Preload bridge" },
+    { "id": "main", "label": "Main (PEP)" },
+    { "id": "core", "label": "Core" },
+    { "id": "api", "label": "Backend API" }
+  ],
+  "phases": [
+    { "id": "raise", "label": "Raise the intent", "fromCol": 0, "toCol": 2 },
+    { "id": "gate", "label": "Authenticate and authorize", "fromCol": 3, "toCol": 4, "variant": "security" },
+    { "id": "decide", "label": "Let the server decide", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["intent", "rpc", "bridge", "sender", "authorize", "usecase", "backend", "result", "render"],
+  "nodes": [
+    {
+      "id": "intent",
+      "lane": "view",
+      "col": 0,
+      "type": "frontend",
+      "label": "View raises intent",
+      "sublabel": "a click → hmd.rpc()",
+      "sources": [{"path": "examples/minimal/src/main.ts", "line": 25, "end_line": 32}]
+    },
+    {
+      "id": "rpc",
+      "lane": "vm",
+      "col": 1,
+      "type": "backend",
+      "label": "ViewModel calls",
+      "sublabel": "CorePort.rpc(type, payload)",
+      "sources": [{"path": "examples/minimal/src/viewmodel.ts", "line": 1, "end_line": 40}]
+    },
+    {
+      "id": "bridge",
+      "lane": "bridge",
+      "col": 2,
+      "type": "backend",
+      "label": "Preload bridge",
+      "sublabel": "invoke('rpc', envelope)",
+      "sources": [{"path": "examples/minimal/src/preload.ts", "line": 5, "end_line": 16}]
+    },
+    {
+      "id": "sender",
+      "lane": "main",
+      "col": 3,
+      "type": "security",
+      "label": "Authenticate sender",
+      "sublabel": "app:// origin · top frame",
+      "sources": [{"path": "examples/minimal/src/main.ts", "line": 41, "end_line": 55}]
+    },
+    {
+      "id": "authorize",
+      "lane": "main",
+      "col": 4,
+      "type": "security",
+      "label": "Authorize + parse",
+      "sublabel": "capability · zod strict()",
+      "sources": [
+        {"path": "skills/electron-best-practices/SKILL.md", "line": 130, "end_line": 132},
+        {"path": "skills/electron-best-practices/SKILL.md", "line": 133, "end_line": 135}
+      ]
+    },
+    {
+      "id": "usecase",
+      "lane": "core",
+      "col": 5,
+      "type": "backend",
+      "label": "Core use case",
+      "sublabel": "session · IdempotencyKey",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 79, "end_line": 91}]
+    },
+    {
+      "id": "backend",
+      "lane": "api",
+      "col": 5,
+      "type": "external",
+      "label": "Backend authorizes",
+      "sublabel": "the API is the authority",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 202, "end_line": 203}]
+    },
+    {
+      "id": "result",
+      "lane": "vm",
+      "col": 5,
+      "type": "backend",
+      "label": "Map to status",
+      "sublabel": "loading · ready · forbidden · error",
+      "sources": [{"path": "examples/minimal/src/viewmodel.ts", "line": 41, "end_line": 73}]
+    },
+    {
+      "id": "render",
+      "lane": "view",
+      "col": 5,
+      "type": "frontend",
+      "label": "Render the state",
+      "sublabel": "one status union, no booleans"
+    },
+    {
+      "id": "reject",
+      "lane": "main",
+      "col": 5,
+      "type": "security",
+      "label": "Typed rejection",
+      "sublabel": "RpcError · never thrown · no stack leak",
+      "sources": [{"path": "skills/electron-best-practices/SKILL.md", "line": 136, "end_line": 138}]
+    }
+  ],
+  "edges": [
+    { "id": "a1", "from": "intent", "to": "rpc", "label": "intent" },
+    { "id": "a2", "from": "rpc", "to": "bridge", "label": "typed call" },
+    { "id": "a3", "from": "bridge", "to": "sender", "label": "invoke('rpc')", "variant": "emphasis" },
+    { "id": "a4", "from": "sender", "to": "authorize", "label": "authenticated" },
+    { "id": "a5", "from": "authorize", "to": "usecase", "label": "parsed payload" },
+    { "id": "a6", "from": "usecase", "to": "backend", "label": "SDK · net.fetch", "variant": "emphasis" },
+    { "id": "a7", "from": "backend", "to": "result", "label": "Result<T, E>" },
+    { "id": "a8", "from": "result", "to": "render", "label": "status" },
+    { "id": "a9", "from": "sender", "to": "reject", "label": "wrong origin · child frame" },
+    { "id": "a10", "from": "authorize", "to": "reject", "label": "no entry · schema fail" },
+    { "id": "a11", "from": "reject", "to": "result", "label": "error value" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The sender is checked before the payload",
+      "items": [
+        "sender verification runs in main on every message: the senderFrame URL and origin must be the app:// origin, the frame must be the top frame of a window the app created, and the webContents.id must map to a registered window kind",
+        "child frames and navigated pages are rejected; the renderer holds a raw ipcRenderer, so a compromised page can reach every main-process handler unless the PEP rejects it first",
+        "a capability grants UX routing only; core use cases and the backend still authorize"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The server decides",
+      "items": [
+        "authorization is server-side: can(\"funnels.leads.update\") shapes the UI only; roles and permissions never authorize an action",
+        "the access token lives only in core memory and is attached as a header by the SDK interceptor; the renderer never receives a token",
+        "auth is OIDC Authorization Code + PKCE in the system browser, never an in-app BrowserWindow login for a third-party IdP"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Rejection is an error value, not a throw",
+      "items": [
+        "a wrong origin, a child frame, an unknown type, a window the channel does not target, or a payload that fails the schema is a typed RpcError — never thrown across a process boundary",
+        "errors are values (Result<T, RpcError>) with typed codes; stack traces and file paths are never leaked to the renderer",
+        "zod strict() validation happens on both sides: renderer for early feedback, main as the gate, core as the final guard"
+      ]
+    }
+  ]
+}
