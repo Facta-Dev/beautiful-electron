@@ -31,6 +31,24 @@ trust boundary, **re-cut the layout** — move the logic to the process or layer
 that owns it. Review treats a broken contract as an automatic Must fix;
 developers cannot opt out, and neither can you.
 
+## Deterministic pre-pass (Open Code Review)
+
+Before walking the checklist, let `ocr` decide *what* to review and seed the
+rule set:
+
+1. `ocr delegate preview --format json` lists the reviewable files, the
+   excluded files and the reason; review every reviewable file.
+2. `ocr delegate rule --format json <path...>` returns the base rule group per
+   language; treat it as the minimum bar under this skill's categories.
+3. For a deeper pass, `ocr review --audience agent --format json --model <tier>`
+   runs OCR's native pipeline over the same diff; fold its critical/high
+   findings into the verdict.
+
+Delegation is LLM-free. Native review reuses the Claude Code endpoint when
+`ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` are set, and takes the model
+from `--model`. If `ocr` is not on `PATH`, note it and continue with the
+checklist. A critical/high finding from either mode is a BLOCK.
+
 ## 1. Report shape
 
 ```text
