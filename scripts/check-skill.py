@@ -171,7 +171,9 @@ class YamlParser:
             item_path = path + (str(index),)
             self.locs[item_path] = line_no
             rest = rest.strip()
-            if rest == "":
+            if rest in ("|", "|-", "|+", ">", ">-", ">+"):
+                items.append(self._parse_block(indent, rest))
+            elif rest == "":
                 self._skip_empty()
                 if self.i < len(self.lines) and self._indent(self.lines[self.i]) > indent:
                     items.append(

@@ -98,7 +98,7 @@ class Problem:
 class Block:
     path: str
     line: int  # line of the first code line in the markdown file
-    index: int  # 1-based position among the file's ts blocks
+    index: int  # 1-based position among the file's blocks of the same lang
     code: str
     lang: str  # "ts", "typescript", or "bash"
     skip: Optional[str] = None
@@ -138,6 +138,8 @@ def doc_files(root: Path) -> List[Path]:
 def find_blocks(root: Path, path: Path) -> List[Block]:
     """Return the ```ts (and ```bash) blocks in one markdown file."""
     blocks: List[Block] = []
+    ts_index = 0
+    bash_index = 0
     lines = path.read_text(encoding="utf-8").split("\n")
     fence: Optional[str] = None
     lang = ""
@@ -153,12 +155,24 @@ def find_blocks(root: Path, path: Path) -> List[Block]:
                 body = []
             continue
         if match and match.group(2).startswith(fence[0]) and len(match.group(2)) >= len(fence) and not match.group(3):
-            if lang in TS_FENCE_LANGS or lang == "bash":
+            if lang in TS_FENCE_LANGS:
+                ts_index += 1
                 blocks.append(
                     Block(
                         path=rel(root, path),
                         line=start,
-                        index=len(blocks) + 1,
+                        index=ts_index,
+                        code=textwrap.dedent("\n".join(body)),
+                        lang=lang,
+                    )
+                )
+            elif lang == "bash":
+                bash_index += 1
+                blocks.append(
+                    Block(
+                        path=rel(root, path),
+                        line=start,
+                        index=bash_index,
                         code=textwrap.dedent("\n".join(body)),
                         lang=lang,
                     )
@@ -207,6 +221,8 @@ def apply_harness(
         return problems
     by_path: Dict[str, List[Block]] = {}
     for block in blocks:
+        if block.lang not in TS_FENCE_LANGS:
+            continue
         by_path.setdefault(block.path, []).append(block)
     harness_path = HARNESS.as_posix()
     for path, entry in files.items():
@@ -455,8 +471,8 @@ def check_quotes(code: str) -> Optional[str]:
     return None
 
 
-def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Problem], int, int]:
-    """Return (problems, compiled block count, skipped block count)."""
+def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Problem], int, int, bool]:
+    """Return (problems, compiled block count, skipped block count, tsc missing)."""
     root = Path(root)
     harness, problems = load_harness(root)
     blocks: List[Block] = []
@@ -501,9 +517,11 @@ def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Proble
     # ledger is what keeps them out, and that ledger entry was just required.
     to_check = [b for b in to_check if not b.wall]
     checked = 0
+    toolchain_missing = False
     if to_check:
         tsc = find_tsc()
         if tsc is None:
+            toolchain_missing = True
             note = "tsc not found; falling back to bracket sanity for %d ts blocks" % len(to_check)
             if require_toolchain:
                 sys.stderr.write("check-examples: %s\n" % note)
@@ -513,7 +531,7 @@ def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Proble
                 )
                 return problems + [
                     Problem("check-examples", 1, "error", "tsc not found on PATH")
-                ], 0, skipped
+                ], 0, skipped, toolchain_missing
             problems.append(
                 Problem("check-examples", 1, "warning", note)
             )
@@ -528,7 +546,7 @@ def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Proble
                 for problem in [check_brackets(b.code)]
                 if problem
             )
-            return problems, 0, skipped
+            return problems, 0, skipped, toolchain_missing
         with tempfile.TemporaryDirectory(prefix="examples-check.") as tmp:
             project = Path(tmp) / "project"
             modules = build_project(project, to_check)
@@ -539,7 +557,7 @@ def check_repo(root: Path, require_toolchain: bool = False) -> Tuple[List[Proble
                 found = [Problem("examples-check", 1, "error", tail[0])]
             problems.extend(found)
         checked = len(modules)
-    return problems, checked, skipped
+    return problems, checked, skipped, toolchain_missing
 
 
 def load_harness(root: Path) -> Tuple[Dict[str, Any], List[Problem]]:
@@ -578,7 +596,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="print findings as JSON",
     )
     args = parser.parse_args(argv)
-    problems, checked, skipped = check_repo(Path(args.root), args.require_toolchain)
+    problems, checked, skipped, toolchain_missing = check_repo(Path(args.root), args.require_toolchain)
     errors = sum(1 for p in problems if p.level == "error")
     if args.as_json:
         json.dump(
@@ -598,6 +616,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for problem in problems:
             sys.stdout.write(format_problem(problem) + "\n")
         sys.stdout.write(summary_line(problems, checked, skipped) + "\n")
+    if toolchain_missing and args.require_toolchain:
+        return 2
     return 1 if errors else 0
 
 

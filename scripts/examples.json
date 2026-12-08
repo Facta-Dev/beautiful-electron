@@ -3,11 +3,11 @@
   "files": {
     "README.md": {
       "blocks": {
-        "3": {
+        "1": {
           "first_line": "// Without the skill: every channel is open, and the payload is trusted.",
           "skip": "needs electron (contextBridge, ipcRenderer): the generated project installs nothing, so the block is review-checked instead of compiled"
         },
-        "4": {
+        "2": {
           "first_line": "// With the skill: one typed RPC, validated in the main process.",
           "skip": "needs electron (contextBridge, ipcRenderer) and the kit IpcType/IpcRequest contracts: the generated project installs nothing"
         }

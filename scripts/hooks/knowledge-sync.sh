@@ -20,6 +20,12 @@ except Exception: pass' 2>/dev/null)
 [ -n "$c" ] && [ -d "$c" ] || exit 0
 root=$(git -C "$c" rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -z "$root" ] && exit 0
+# GNU coreutils only: macOS ships md5/shlock and no timeout, so without these
+# the background sync would silently no-op. Guard explicitly instead.
+if ! command -v flock >/dev/null 2>&1 || ! command -v md5sum >/dev/null 2>&1 || ! command -v timeout >/dev/null 2>&1; then
+  echo "knowledge-sync: flock/md5sum/timeout not found; skipping background sync" >&2
+  exit 0
+fi
 (
   nohup flock -n "/tmp/knowledge-sync-$(printf '%s' "$root" | md5sum | cut -d' ' -f1).lock" \
     bash -c 'd="$1"; sleep 2; if [ -d "$d/.codegraph" ]; then timeout 120 codegraph sync -q "$d" >/dev/null 2>&1; fi; if [ -f "$d/graphify-out/graph.json" ]; then timeout 600 graphify update "$d" >/dev/null 2>&1; fi' \
