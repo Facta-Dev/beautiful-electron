@@ -24,6 +24,15 @@ desktop applications on Electron 45 + TypeScript**:
 They work with Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI,
 and any other agent that reads the Agent Skills format.
 
+### Changelog
+
+Every change to this repository is recorded in
+[CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries,
+newest first (see CLAUDE.md for the convention). Latest, in one line: the
+sibling registry swept to the twenty-one-companion series, the canonical
+playbook hook scripts replaced the per-repo variants, and the Open Code
+Review pre-pass landed with its findings fixed.
+
 ## The playbooks
 
 These skills are the runnable, machine-checked enforcement of the

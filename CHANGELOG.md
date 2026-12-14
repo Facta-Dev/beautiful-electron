@@ -4,6 +4,28 @@ All notable changes to this project are listed here. Versions follow
 [Semantic Versioning](https://semver.org/), and the version lives in
 `.claude-plugin/plugin.json`.
 
+## 2026-12-14
+
+### Changed
+
+- The sibling registry and the 1:n statements now read the twenty-one-companion
+  series: `beautiful-devops-cli`, `beautiful-devops-mobile` and
+  `beautiful-devops-extension` joined the Beautiful repositories, so the README
+  and the playbooks rule stop overstating the series size.
+- The `review` skill's Open Code Review pre-pass landed, the skill validator
+  parses `|` and `>` block scalars inside sequence items, and the harness
+  example keys index ts and bash blocks separately. Findings from a review of
+  that pre-pass were fixed across `check-skill.py`, `check-examples.py`,
+  `examples.json` and the hook scripts.
+- The per-repo hook variants were replaced with the canonical
+  `ai-coding-playbook` scripts (cost-sync serializes its read-merge-write,
+  knowledge-sync uses a portable `mkdir` lock), and the cost-sync sidecar
+  files are ignored via `.gitignore`.
+
+Established the changelog convention: every change to this repository ships a
+dated entry here in the same change; `README.md` carries the synthesis and
+link.
+
 ## [Unreleased]
 
 - Added an Open Code Review (`ocr`) pre-pass to the `review` skill: `ocr delegate preview|rule` selects the reviewable files and seeds the rule set, and a native `ocr review --model <tier>` pass can fold its line-level findings into the verdict.
