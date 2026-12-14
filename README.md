@@ -30,8 +30,10 @@ Every change to this repository is recorded in
 [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries,
 newest first (see CLAUDE.md for the convention). Latest, in one line: the
 sibling registry swept to the twenty-one-companion series, the canonical
-playbook hook scripts replaced the per-repo variants, and the Open Code
-Review pre-pass landed with its findings fixed.
+playbook hook scripts replaced the per-repo variants, the Open Code
+Review pre-pass landed with its findings fixed, and the
+`design-critique-reviewer` agent added a foundation-first renderer design
+critique adapted from ei2's `specialist-design` methodology.
 
 ## The playbooks
 
@@ -79,7 +81,11 @@ Beautiful Electron is the contract that catches those before review.
 This repo carries the `desktop-electron` kit plane from
 [`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook):
 `.claude/agents`, `.claude/skills`, `.claude/commands`, and the
-`model-routing:ollama` block in `CLAUDE.md`.
+`model-routing:ollama` block in `CLAUDE.md`. Some agents in this pack are
+Facta-Dev customizations of ei2 methodology agents
+([https://facta.dev/products/ei2](https://facta.dev/products/ei2)), used under
+their MIT license; each adapted agent names its upstream in a provenance
+comment and a `CREDITS.md` beside it.
 
 Verify or repair the wiring from the playbook checkout:
 

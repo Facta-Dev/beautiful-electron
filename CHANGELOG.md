@@ -6,6 +6,14 @@ All notable changes to this project are listed here. Versions follow
 
 ## 2026-12-14
 
+### Added
+
+- Added the `design-critique-reviewer` agent (`.claude/agents/client/`): a
+  foundation-first design critique of the renderer — ui-kit token reuse, MVVM
+  status coverage, built-in accessibility and the Present / Fabricated /
+  Absent audit — adapted from the ei2 `specialist-design` methodology agent,
+  with its credits in `.claude/agents/client/CREDITS.md`.
+
 ### Changed
 
 - The sibling registry and the 1:n statements now read the twenty-one-companion
