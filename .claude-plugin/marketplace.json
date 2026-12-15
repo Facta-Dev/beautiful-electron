@@ -9,7 +9,8 @@
     {
       "name": "beautiful-electron",
       "source": "./",
-      "description": "Skills that teach Claude to write, review, and port idiomatic Electron 45 desktop applications in TypeScript, distilled from the Electron security documentation, the Electron process-model and packaging guides, and the facta desktop handbook, plus a drop-in eslint config."
+      "description": "Skills that teach Claude to write, review, and port idiomatic Electron 45 desktop applications in TypeScript, distilled from the Electron security documentation, the Electron process-model and packaging guides, and the facta desktop handbook, plus a drop-in eslint config.",
+      "version": "0.1.2"
     }
   ]
 }

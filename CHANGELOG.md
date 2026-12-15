@@ -36,6 +36,11 @@ link.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+Released with this date's content: see the details below.
+
+
 - Added an Open Code Review (`ocr`) pre-pass to the `review` skill: `ocr delegate preview|rule` selects the reviewable files and seeds the rule set, and a native `ocr review --model <tier>` pass can fold its line-level findings into the verdict.
 - Added [`beautiful-devops`](https://github.com/Facta-Dev/beautiful-devops) as the fifteenth implementation; the series now reads fifteen implementations in the README and routing rule. The kit count stays thirteen.
 
@@ -72,4 +77,5 @@ link.
 - **A worked review.** `examples/review-insecure-ipc.md` shows the report
   shape and the architecture-first ranking on a small insecure IPC bridge.
 
-[Unreleased]: https://github.com/Facta-Dev/beautiful-electron/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Facta-Dev/beautiful-electron/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Facta-Dev/beautiful-electron/compare/v0.1.1...v0.1.2
